@@ -12,7 +12,7 @@ public class DeviceServiceTest
     [Theory, AutoDomainData]
     public void GetAllDevices_ShouldReturnAllDevices(DeviceService sut)
     {
-        var (result, totalCount) = sut.GetAllDevices(brand: null, state: null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
+        var (result, totalCount) = sut.GetAllDevices(name: null, brand: null, state: null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
 
         Assert.NotNull(result);
         Assert.All(result, device => Assert.False(device.IsDeleted));
@@ -23,7 +23,7 @@ public class DeviceServiceTest
     {
         var brand = "Brand A";
 
-        var (result, totalCount) = sut.GetAllDevices(brand: brand, state: null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
+        var (result, totalCount) = sut.GetAllDevices(name: null, brand: brand, state: null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
 
         Assert.NotNull(result);
         Assert.All(result, device => Assert.Equal(brand, device.Brand));
@@ -34,7 +34,7 @@ public class DeviceServiceTest
     {
         var state = DeviceState.Available;
 
-        var (result, totalCount) = sut.GetAllDevices(brand: null, state: state, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
+        var (result, totalCount) = sut.GetAllDevices(name: null, brand: null, state: state, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
 
         Assert.NotNull(result);
         Assert.All(result, device => Assert.Equal(state, device.State));
@@ -43,16 +43,39 @@ public class DeviceServiceTest
     [Theory, AutoDomainData]
     public void GetAllDevices_Filter_WhenNoDevicesMatch(DeviceService sut)
     {
-        var (result, _) = sut.GetAllDevices("NonExistentBrand", null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
+        var (result, _) = sut.GetAllDevices(null, "NonExistentBrand", null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
 
         Assert.NotNull(result);
         Assert.Empty(result);
     }
 
     [Theory, AutoDomainData]
+    public void GetAllDevices_Filter_ShouldReturnDevicesByPartialNameIgnoringCase(DeviceService sut)
+    {
+        var (result, totalCount) = sut.GetAllDevices(name: "VICE 1", brand: null, state: null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
+
+        Assert.Equal([1, 10], result.Select(d => d.Id).Order());
+        Assert.Equal(2, totalCount);
+    }
+
+    [Theory, AutoDomainData]
+    public void GetAllDevices_Filter_WhenNameIsBlank_ShouldNotFilterByName(DeviceService sut)
+    {
+        var (unfiltered, unfilteredCount) = sut.GetAllDevices(name: null, brand: null, state: null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
+
+        var (empty, emptyCount) = sut.GetAllDevices(name: "", brand: null, state: null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
+        var (blank, blankCount) = sut.GetAllDevices(name: "   ", brand: null, state: null, PaginationConstants.DefaultPageSize, PaginationConstants.DefaultPageNumber);
+
+        Assert.Equal(unfilteredCount, emptyCount);
+        Assert.Equal(unfilteredCount, blankCount);
+        Assert.Equal(unfiltered.Select(d => d.Id), empty.Select(d => d.Id));
+        Assert.Equal(unfiltered.Select(d => d.Id), blank.Select(d => d.Id));
+    }
+
+    [Theory, AutoDomainData]
     public void GetAllDevices_Pagination_ShouldPaginate(DeviceService sut)
     {
-        var (result, _) = sut.GetAllDevices(brand: null, state: null, 1, 1);
+        var (result, _) = sut.GetAllDevices(name: null, brand: null, state: null, 1, 1);
 
         Assert.NotNull(result);
         Assert.Single(result);

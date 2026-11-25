@@ -19,6 +19,7 @@ namespace Devicely.Api.Controllers
         /// <summary>
         /// Get devices with filter and pagination (optionals)
         /// </summary>
+        /// <param name="name">Device name (partial, case-insensitive)</param>
         /// <param name="brand">Brand Name</param>
         /// <param name="state">1- Available, 2- InUse, 3- Inactive</param>
         /// <param name="paginationDto">Pagination Parameters</param>
@@ -26,9 +27,9 @@ namespace Devicely.Api.Controllers
         /// <response code="400">Invalid Request Data</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet]
-        public ActionResult<PaginatedResultDto<DeviceDto>> GetAllDevices([FromQuery] string? brand, [FromQuery] DeviceState? state, [FromQuery] PaginationDto paginationDto)
+        public ActionResult<PaginatedResultDto<DeviceDto>> GetAllDevices([FromQuery] string? name, [FromQuery] string? brand, [FromQuery] DeviceState? state, [FromQuery] PaginationDto paginationDto)
         {
-            var (devices, totalCount) = _deviceService.GetAllDevices(brand, state, paginationDto.PageSize, paginationDto.PageNumber);
+            var (devices, totalCount) = _deviceService.GetAllDevices(name, brand, state, paginationDto.PageSize, paginationDto.PageNumber);
 
             return Ok(devices.ToPaginatedResultDto(totalCount, paginationDto.PageNumber, paginationDto.PageSize));
         }

@@ -8,9 +8,15 @@ namespace Devicely.Application.Services;
 
 public class DeviceService(DevicelyDbContext context) : ServiceBase(context), IDeviceService
 {
-    public (List<Device> result, int totalCount) GetAllDevices(string? brand, DeviceState? state, int pageSize, int pageNumber)
+    public (List<Device> result, int totalCount) GetAllDevices(string? name, string? brand, DeviceState? state, int pageSize, int pageNumber)
     {
         var query = Context.Devices.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            var nameTerm = name.Trim().ToLower();
+            query = query.Where(d => d.Name.ToLower().Contains(nameTerm));
+        }
 
         if (!string.IsNullOrEmpty(brand))
             query = query.Where(d => d.Brand == brand);
