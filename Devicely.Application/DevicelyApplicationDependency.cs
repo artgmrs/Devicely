@@ -9,5 +9,8 @@ public static class DevicelyApplicationDependency
     public static void AddDevicelyApplicationModule(this IServiceCollection services)
     {
         services.AddScoped<IDeviceService, DeviceService>();
+        services.AddScoped<IReservationService, ReservationService>();
+        services.AddScoped<IDeviceAuditService, DeviceAuditService>();
+        services.AddScoped<IDeviceImportService, DeviceImportService>();
     }
 }

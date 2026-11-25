@@ -16,8 +16,9 @@ public class AutoDomainDataAttribute : AutoDataAttribute
         var fixture = new Fixture().Customize(new AutoMoqCustomization());
 
         // Configure EF InMemoryDatabase to use in tests
+        // A unique database name per fixture keeps each test isolated from the others.
         var options = new DbContextOptionsBuilder<DevicelyDbContext>()
-            .UseInMemoryDatabase(databaseName: "TestDatabase")
+            .UseInMemoryDatabase(databaseName: $"TestDatabase-{Guid.NewGuid()}")
             .Options;
 
         var context = new DevicelyDbContext(options);
