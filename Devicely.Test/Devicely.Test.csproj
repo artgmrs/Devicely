@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Devicely.Application/Devicely.Application.csproj" />
+    <ProjectReference Include="../Devicely.Api/Devicely.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>
